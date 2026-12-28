@@ -51,6 +51,7 @@ Shield supports Minecraft 1.21.7 and later. Tested with Shield 0.1.35:
 | 26.1.2 | 25 | `ProtocolLib-Spigot.jar` ([769][pl769]) | Folia 8, Canvas 876 |
 | 26.1, 26.1.1 | 25 | `ProtocolLib-Spigot.jar` ([769][pl769]) | — |
 | 1.21.11 | 21 | `ProtocolLib-Spigot.jar` ([769][pl769]) | Folia 14, Canvas 794 |
+| 1.21.9, 1.21.10 | 21 | `ProtocolLib-Spigot.jar` ([769][pl769]) | — |
 | 1.21.8 | 21 | `ProtocolLib-Spigot.jar` ([769][pl769]) | Folia 6 |
 | 1.21.7 | 21 | `ProtocolLib-Spigot.jar` ([769][pl769]) | Paper 32 |
 
