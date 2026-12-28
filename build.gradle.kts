@@ -32,7 +32,7 @@ dependencies {
 val releasePackages by tasks.registering(Sync::class) {
     into(layout.buildDirectory.dir("distributions"))
     from(tasks.shadowJar)
-    listOf("1.21.11", "26.1", "26.1.1", "26.1.2", "26.2", "26.3").forEach { minecraftVersion ->
+    listOf("1.21.11", "26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4", "26.4.1").forEach { minecraftVersion ->
         from(tasks.shadowJar) {
             rename { name -> "${name.removeSuffix(".jar")}-mc$minecraftVersion.jar" }
         }
