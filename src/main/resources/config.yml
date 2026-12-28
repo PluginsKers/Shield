@@ -7,15 +7,15 @@ endpoint: "https://api.i5res.com/shield/v1/events"
 # 总开关，可用 /shield enable、/shield disable 切换。
 enabled: true
 
-# 行动，修改后执行 /shield reload；windows 是连续 8 秒检测窗口数。
+# 修改行动策略后执行 /shield reload。每个检测窗口长 8 秒，windows 指连续命中的窗口数。
 interventions:
   enabled: true
-  # 连续 windows 个复查窗口后警告。
+  # windows 指警告所需的连续复查窗口数。
   warning:
     enabled: true
     windows: 3
     message: "行为异常"
-  # 连续 windows 个优先复查窗口后踢出。
+  # windows 指踢出所需的连续优先复查窗口数。
   kick:
     enabled: false
     windows: 3
