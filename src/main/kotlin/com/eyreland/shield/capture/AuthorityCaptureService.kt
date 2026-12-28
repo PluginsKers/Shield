@@ -9,6 +9,7 @@ import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.Registry
+import org.bukkit.Server
 import org.bukkit.block.Block
 import org.bukkit.entity.Boat
 import org.bukkit.entity.Entity
@@ -370,9 +371,10 @@ class AuthorityCaptureService(
     private fun scheduleHeartbeat(player: Player) {
         val uuid = player.uniqueId
         if (heartbeatTasks.containsKey(uuid)) return
+        val tps = MinuteTps()
         val task = player.scheduler.runAtFixedRate(
             plugin,
-            { emitHeartbeat(player) },
+            { emitHeartbeat(player, tps) },
             { heartbeatTasks.remove(uuid) },
             1L,
             config.heartbeatIntervalTicks,
@@ -380,7 +382,25 @@ class AuthorityCaptureService(
         if (task != null) heartbeatTasks[uuid] = task
     }
 
-    private fun emitHeartbeat(player: Player) {
+    /**
+     * Folia 的 getTPS 每次调用都生成 1、5、15 分钟三份 tick 报告并各自排序，
+     * 一分钟均值按 [TPS_REFRESH_NANOS] 复用。只在所属玩家的调度任务里读写。
+     */
+    private class MinuteTps {
+        private var value = 0.0
+        private var refreshAt = System.nanoTime()
+
+        fun read(server: Server): Double {
+            val now = System.nanoTime()
+            if (now - refreshAt >= 0) {
+                value = server.tps.firstOrNull() ?: 0.0
+                refreshAt = now + TPS_REFRESH_NANOS
+            }
+            return value
+        }
+    }
+
+    private fun emitHeartbeat(player: Player, tps: MinuteTps) {
         if (!player.isOnline) return
         val location = player.location
         val server = plugin.server
@@ -418,7 +438,7 @@ class AuthorityCaptureService(
             "network" to linkedMapOf("ping_ms" to player.ping),
             "server" to linkedMapOf(
                 "server_tick" to server.currentTick,
-                "tps_1m" to (server.tps.firstOrNull() ?: 0.0),
+                "tps_1m" to tps.read(server),
                 "mspt" to server.averageTickTime.coerceAtLeast(0.0),
             ),
             "attributes" to linkedMapOf(
@@ -524,5 +544,6 @@ class AuthorityCaptureService(
         const val SKIM_DEPTH = 0.2
         const val ENTITY_MARGIN = 1.0
         const val ENTITY_DEPTH = 0.5
+        const val TPS_REFRESH_NANOS = 30_000_000_000L
     }
 }
