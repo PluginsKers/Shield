@@ -3,13 +3,13 @@
 </p>
 
 <p align="center">
-  <strong>适用于 Paper、Folia、Canvas 与 Purpur 的行为采集插件</strong>
+  <strong>基于玩家行为分析的反作弊，适用于 Paper、Folia、Canvas 与 Purpur</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/PluginsKers/Shield/releases">下载发行版</a>&nbsp;&nbsp;
+  <a href="https://github.com/PluginsKers/Shield/releases">下载</a>&nbsp;&nbsp;
   <a href="#开始使用">安装</a>&nbsp;&nbsp;
-  <a href="https://shield.i5res.com">Shield 官网</a>&nbsp;&nbsp;
+  <a href="https://shield.i5res.com">官网</a>&nbsp;&nbsp;
   <a href="https://github.com/PluginsKers/Shield/issues">问题反馈</a>
 </p>
 
@@ -17,105 +17,118 @@
   <a href="README.md">English</a>&nbsp;&nbsp;简体中文
 </p>
 
-Shield 采集玩家移动、战斗与交互事件，异步发送到 Shield 服务进行分析和人工复查。插件按授权指令执行警告或踢出，不执行封禁。
+Shield 记录玩家的移动、战斗与交互，与原版客户端能做到的动作逐条比对。不符合的动作达到一定数量后，这名玩家进入[后台](https://shield.i5res.com/dashboard)的复查队列。服主在后台回放每一处，再决定是否封禁。
 
-使用前需要在 [Shield 后台](https://shield.i5res.com/dashboard#servers) 创建服务器并获取接入密钥。行为分析依赖远程服务，插件不提供离线推理。
+本仓库是安装在游戏服务器上的插件，负责采集并上报事件，执行已开启的警告与踢出。插件不封禁玩家。检测由 Shield 服务完成，游戏服务器须能连接该服务。
 
 ## 开始使用
 
-1. 根据下方[兼容范围](#兼容范围)准备服务端，并安装支持该 Minecraft 版本的 ProtocolLib。
-2. 从[发行版](https://github.com/PluginsKers/Shield/releases)下载 `shield-<version>-mc<minecraft-version>.jar`，放入服务端的 `plugins` 目录。通用包 `shield-<version>.jar` 包含同一插件，只安装一个 Shield JAR。
-3. 在 Shield 后台创建服务器，将接入配置保存到 `plugins/shield/config.yml`；目录不存在时先创建。最小配置如下：
+1. 在[官网](https://shield.i5res.com/register)注册账户。Shield 管理员开通订阅后，在[后台](https://shield.i5res.com/dashboard#servers)接入服务器并复制密钥。
+2. 按[兼容范围](#兼容范围)安装与 Minecraft 版本对应的 ProtocolLib。
+3. 从[发行版](https://github.com/PluginsKers/Shield/releases)下载 `shield-<version>-mc<minecraft-version>.jar`，放入 `plugins` 目录。没有对应版本的包时，使用 `shield-<version>.jar`。同一发行版中的 JAR 都是同一个插件，只安装一个。
+4. 新建 `plugins/shield/config.yml`，填入密钥:
 
    ```yaml
-   server-key: "粘贴接入密钥"
+   server-key: "粘贴密钥"
    ```
 
-4. 重启服务端，执行 `/shield` 查看插件状态与上报情况。
+5. 重启服务器，执行 `/shield`。“已发送”的批数开始增加，即为接入成功。
 
-升级时先备份 `plugins/shield`，替换 JAR 后重启服务端。保留目录中的事件队列与行动记录，避免丢失尚未上报的数据或行动状态。
+升级时替换 JAR 并重启服务器。保留 `plugins/shield` 目录，里面有配置、待上报的事件和已执行的警告与踢出记录。
 
 ## 兼容范围
 
-插件基于 Paper 1.21.7 API，使用 Java 21 字节码。Paper、Folia、Canvas、Purpur 共用同一个 JAR；其他兼容分支须保留对应 Paper API 与区域调度语义。Java 版本还须满足服务端自身要求。
+支持 Minecraft 1.21.7 及以上版本。Shield 0.1.35 的实测组合:
 
-当前兼容矩阵使用 [Jenkins 构建 769](https://ci.dmulloy2.net/job/ProtocolLib/769/) 的 ProtocolLib 5.5.0-SNAPSHOT：
+| Minecraft | Java | ProtocolLib (Jenkins 构建) | 实测的服务端构建 |
+| --- | --- | --- | --- |
+| 26.4.1 | 25 | `ProtocolLib.jar` ([781][pl781]) | Canvas 1068 (Alpha 版) |
+| 26.4 | 25 | `ProtocolLib.jar` ([781][pl781]) | — |
+| 26.3 | 25 | `ProtocolLib.jar` ([781][pl781]) | Paper 190、Folia 6、Canvas 1001、Purpur 2651 |
+| 26.2 | 25 | `ProtocolLib.jar` ([781][pl781]) | Folia 7、Canvas 994 |
+| 26.1.2 | 25 | `ProtocolLib-Spigot.jar` ([769][pl769]) | Folia 8、Canvas 876 |
+| 26.1、26.1.1 | 25 | `ProtocolLib-Spigot.jar` ([769][pl769]) | — |
+| 1.21.11 | 21 | `ProtocolLib-Spigot.jar` ([769][pl769]) | Folia 14、Canvas 794 |
+| 1.21.9、1.21.10 | 21 | `ProtocolLib-Spigot.jar` ([769][pl769]) | — |
+| 1.21.8 | 21 | `ProtocolLib-Spigot.jar` ([769][pl769]) | Folia 6 |
+| 1.21.7 | 21 | `ProtocolLib-Spigot.jar` ([769][pl769]) | Paper 32 |
 
-| Minecraft | Java | Folia 构建 | Canvas 构建 | ProtocolLib 产物 |
-| --- | --- | --- | --- | --- |
-| 1.21.11 | 21 | 14 | 794 | `ProtocolLib-Spigot.jar` |
-| 26.1 | 25 | — | — | `ProtocolLib-Spigot.jar` |
-| 26.1.1 | 25 | — | — | `ProtocolLib-Spigot.jar` |
-| 26.1.2 | 25 | 8 | 876 | `ProtocolLib-Spigot.jar` |
-| 26.2 | 25 | 7 | 994 | `ProtocolLib.jar`（Paper） |
-| 26.3 | 25 | 6 | 1001 | `ProtocolLib.jar`（Paper） |
+`ProtocolLib.jar` 要求 Minecraft 26.2 或更高版本。更早的版本使用 `ProtocolLib-Spigot.jar`，Folia 与 Canvas 也是如此。
 
-已有官方服务端构建的八组组合均已验证插件加载、采集初始化、状态与开关命令、配置重载和正常停服。Folia 与 Canvas 26.3 还通过本地服务桩验证了玩家登录、心跳、跨区域传送、聊天警告送达及回执。这些检查不覆盖战斗判定准确性与线上推理服务。
+Shield 依赖 Paper API，不能在 Spigot、Fabric 与 Forge 上运行。使用 Velocity 或 BungeeCord 时，装在后端服务器上。
 
-同时提供 Minecraft 26.1 和 26.1.1 的命名包。Folia 与 Canvas 均未列出这两个版本的官方构建，因此这两个包尚未在对应服务端上实测。
+## 配置
 
-ProtocolLib 的 Paper 产物要求 Minecraft 26.2 或更新版本。表中更早版本的 Folia 和 Canvas 须使用其 Spigot 产物。原生 Spigot/Bukkit、Fabric、Forge 及 Velocity/BungeeCord 代理端不在兼容范围内。
+只有 `server-key` 必须填写。
 
-## 配置与命令
+| 配置项 | 默认值 | 说明 |
+| --- | --- | --- |
+| `server-key` | 无 | 从后台复制的密钥 |
+| `endpoint` | `https://api.i5res.com/shield/v1/events` | 事件的上报地址 |
+| `enabled` | `true` | Shield 总开关 |
+| `interventions.enabled` | `true` | 警告与踢出的总开关 |
+| `interventions.warning.enabled` | `true` | 在聊天栏向玩家发送红字警告 |
+| `interventions.warning.windows` | `3` | 连续多少个窗口出现异常后警告，取值 1–100 |
+| `interventions.warning.message` | `行为异常` | 警告文字，1–256 个字符，单行 |
+| `interventions.kick.enabled` | `false` | 踢出玩家 |
+| `interventions.kick.windows` | `3` | 连续多少个窗口证据充分后踢出，取值 1–100 |
+| `interventions.kick.message` | `异常行为持续发生` | 踢出文字，1–256 个字符，单行 |
 
-完整配置见 [`config.yml`](src/main/resources/config.yml)。仅填写 `server-key` 时采用默认行动策略：警告开启，踢出关闭。开启踢出后，仍须收到远程服务授权的指令，并通过本地警告次数、冷却和有效期检查。
+每个窗口长 8 秒。
+
+修改 [`config.yml`](src/main/resources/config.yml) 后执行 `/shield reload`。修改 `server-key` 或 `endpoint` 后须重启服务器，重启前无法用命令更改设置。
+
+配置含有未知项、类型错误或超出范围的值时，插件不会启动。重载时遇到这样的文件，插件继续使用原来的配置。
+
+## 命令
 
 | 命令 | 用途 |
 | --- | --- |
-| `/shield` | 查看整体开关、玩家处置、采集、传输与队列状态 |
-| `/shield enable` | 开启 Shield |
-| `/shield disable` | 关闭采集、上报与新行动 |
-| `/shield interventions enable` | 允许玩家处置，保留警告与踢出各自的配置 |
-| `/shield interventions disable` | 关闭玩家处置，继续采集与上报 |
-| `/shield reload` | 校验配置并重载开关与行动策略 |
+| `/shield` | 查看运行状态、已发送与待发送的数量 |
+| `/shield enable`<br>`/shield disable` | 开启或关闭 Shield。关闭期间停止采集与处置，待上报的事件留在本地 |
+| `/shield interventions enable`<br>`/shield interventions disable` | 允许或停止警告与踢出，采集照常进行 |
+| `/shield reload` | 应用对 `config.yml` 的修改 |
 
-所有命令均支持控制台，玩家需要 `shield.admin` 权限，默认授予 OP。
+命令可在控制台执行。玩家需要 `shield.admin` 权限，OP 默认拥有。开启与关闭命令会把设置写入 `config.yml`。
 
-整体开关对应根配置 `enabled`，默认为 `true`；玩家处置开关对应 `interventions.enabled`。开关命令校验并保存 `config.yml` 后生效。整体关闭期间，开启玩家处置只更新配置，处置随 Shield 开启后恢复。
+## 数据
 
-关闭 Shield 会停止采集、新的上报请求与新行动。重新开启后恢复上报，并为在线玩家建立新的采集会话。
+插件上报以下内容:
 
-以下限制适用于 `interventions`，默认值见 [`config.yml`](src/main/resources/config.yml)。
+- 玩家的 UUID、名称、客户端版本、所在世界、游戏模式与位置
+- 移动、战斗、方块与物品栏操作，以及当时的延迟、药水效果与移动属性
+- 服务端版本、TPS、每刻耗时与采集状态
+- 警告与踢出的结果
 
-| 配置项 | 限制 |
-| --- | --- |
-| `warning.cooldown-seconds` | 300–86400 秒 |
-| `kick.cooldown-seconds` | 60–604800 秒 |
-| `kick.minimum-prior-warnings` | 最低警告确认次数，取值 1–100 |
-| `warning.message`、`kick.message` | 1–256 字符的单行文字 |
+插件不采集聊天内容与玩家 IP。事件字段见 [`PacketSample`](src/main/kotlin/com/eyreland/shield/capture/PacketSample.kt)。
 
-未知配置项、错误类型或越界值会阻止插件启动。重载校验整份配置后应用开关与策略，文件缺失或配置无效时保留原值；尚未开始的行动按新策略执行。
+无法连接服务时，事件存入 `plugins/shield/inference-spool`，恢复后补传。队列最多保留 6 小时、256 MiB 或 4096 批，超出后先删最早的。待发送与丢弃的数量可用 `/shield` 查看。
 
-关闭或重载均保留事件队列、回执、冷却记录与警告次数，不重复执行历史指令，队列仍受容量与保留期限限制。在途请求和已显示警告继续完成回执流程。警告在玩家关闭提示后确认；踢出回执只表示已调用踢出，不确认客户端断线。行动结果经事件队列持久化、重试并上报。
-
-`server-key` 变更后须重启服务器；重启前，重载和开关命令拒绝变更后的密钥并保留当前配置。
-
-## 数据与服务
-
-插件通过 HTTPS 向 Shield 服务发送玩家 UUID、名称、世界、游戏模式、位置、行为事件、采集状态和行动回执，不采集聊天内容或自定义载荷。字段定义见 [`PacketSample`](src/main/kotlin/com/eyreland/shield/capture/PacketSample.kt)。
-
-传输失败时，事件会进入本地队列并重试。待发送队列最多保留 4096 批次，磁盘缓存上限为 256 MiB，保留时间为 6 小时。超出容量或保留期限的数据会被清理，队列状态与丢弃计数可通过 `/shield` 查看。
+上报后的事件保存多久、作何用途，见[官网的常见问题](https://shield.i5res.com/#faq)。
 
 ## 从源码构建
 
-构建需要 JDK 25，使用仓库自带的 Gradle Wrapper。运行要求见[兼容范围](#兼容范围)。
+构建需要 JDK 25。
 
 ```bash
 ./gradlew build
 ```
 
-Windows 使用 `.\gradlew.bat build`。`build/distributions` 包含通用包 `shield-<version>.jar`，以及表中六个 Minecraft 版本对应的 `shield-<version>-mc<minecraft-version>.jar`。所有文件包含同一通用插件，可通过 `-Pversion=<version>` 指定插件版本号。依赖与打包配置见 [`build.gradle.kts`](build.gradle.kts)。
+Windows 使用 `.\gradlew.bat build`。产物在 `build/distributions`，包括通用包 `shield-<version>.jar`，以及 [`build.gradle.kts`](build.gradle.kts) 所列各个 Minecraft 版本的命名副本。用 `-Pversion=<version>` 指定插件版本。
 
-[GitHub Actions](https://github.com/PluginsKers/Shield/actions/workflows/build.yml) 在 PR、`main` 更新和手动运行时构建，上传七个 JAR 与 `SHA256SUMS`。推送 `vX.Y.Z` 标签会按标签中的插件版本构建，并将全部包与校验和文件发布到 GitHub Release。
+[GitHub Actions](https://github.com/PluginsKers/Shield/actions/workflows/build.yml) 会构建每个 PR，JAR 附在运行记录里。
 
 ## 参与贡献
 
-问题反馈请附服务端及 Minecraft 版本、Java 版本、ProtocolLib 版本、Shield 版本、复现步骤与相关日志。发布日志前移除接入密钥和玩家个人信息。
+反馈问题时，请附上服务端名称与构建号，Minecraft、Java、ProtocolLib 与 Shield 的版本，复现步骤和相关日志。发布日志前先删去密钥与玩家信息。
 
-欢迎提交修复与兼容性改进。推荐使用英文描述工单和 PR，也接受其他语言。每个 PR 聚焦一个问题；提交和 PR 标题使用 `fix:`、`feat:` 或 `docs:` 等 Conventional Commit 前缀。
+欢迎提交修复与兼容性改进。工单和 PR 推荐使用英文，也接受其他语言。每个 PR 只解决一个问题，提交和 PR 标题以 `fix:`、`feat:` 或 `docs:` 等 Conventional Commits 前缀开头。
 
 ## 许可证
 
 Copyright (C) 2026 PluginsKers.
 
-项目源码使用 [AGPL-3.0-only](LICENSE)，附 Minecraft 服务端和 ProtocolLib 链接许可。[NOTICE](NOTICE) 包含该许可及随 JAR 分发的第三方组件声明。
+Shield 使用 [AGPL-3.0-only](LICENSE) 许可证，并附加与 Minecraft 服务端、ProtocolLib 链接的许可。[NOTICE](NOTICE) 载有该附加许可与 JAR 内第三方组件的声明。
+
+[pl769]: https://ci.dmulloy2.net/job/ProtocolLib/769/
+[pl781]: https://ci.dmulloy2.net/job/ProtocolLib/781/
