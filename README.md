@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>Player behavior collection for Paper, Folia, Canvas and Purpur</strong>
+  <strong>Behavior-based anti-cheat for Paper, Folia, Canvas and Purpur</strong>
 </p>
 
 <p align="center">
@@ -17,103 +17,119 @@
   English&nbsp;&nbsp;<a href="README.zh-CN.md">简体中文</a>
 </p>
 
-Shield collects player movement, combat and interaction events and sends them asynchronously to the Shield service for analysis and human review. The plugin carries out authorized warnings or kicks. It does not ban players.
+Shield records how players move, fight and interact, and checks each action against what a vanilla client can do. Once enough of a player's actions fail the check, the player is queued for review in the [dashboard](https://shield.i5res.com/dashboard), where you replay each moment and decide whether to ban.
 
-To use Shield, register a server in the [dashboard](https://shield.i5res.com/dashboard#servers) and obtain a server key. Behavior analysis requires the remote Shield service; the plugin does not provide offline inference.
+This repository contains the server plugin. It collects events, uploads them to the Shield service and carries out the warnings and kicks you allow. It never bans players. Detection runs on the service, so your server needs network access to it.
+
+The dashboard, command output and default messages are in Chinese.
 
 ## Getting started
 
-1. Check the [compatibility table](#compatibility) below and install a ProtocolLib build that supports your Minecraft version.
-2. Download `shield-<version>-mc<minecraft-version>.jar` from [Releases](https://github.com/PluginsKers/Shield/releases) and place it in your server's `plugins` directory. The universal `shield-<version>.jar` contains the same plugin. Install only one Shield JAR.
-3. Register your server in the Shield dashboard and save its connection configuration to `plugins/shield/config.yml`. Create the directory if needed. The minimal configuration is:
+1. Create an account on the [website](https://shield.i5res.com/register). Once a Shield administrator has activated your subscription, add your server in the [dashboard](https://shield.i5res.com/dashboard#servers) and copy its key.
+2. Install the ProtocolLib build listed for your Minecraft version under [Compatibility](#compatibility).
+3. Download `shield-<version>-mc<minecraft-version>.jar` from [Releases](https://github.com/PluginsKers/Shield/releases) and place it in the `plugins` directory. If your Minecraft version has no package of its own, use `shield-<version>.jar`. Every JAR in a release contains the same plugin, so install only one.
+4. Create `plugins/shield/config.yml` with your key:
 
    ```yaml
    server-key: "paste-your-server-key"
    ```
 
-4. Restart the server and run `/shield` to check collection and delivery status.
+5. Restart the server and run `/shield`. The server is connected once the number of sent batches (`已发送`) goes up.
 
-Before upgrading, back up `plugins/shield`. Replace the JAR and restart the server. Preserve the event queue and intervention records in that directory so pending data and action state are retained.
+To upgrade, replace the JAR and restart the server. Keep the `plugins/shield` directory, which holds your configuration, events waiting to be uploaded and the record of past warnings and kicks.
 
 ## Compatibility
 
-Shield targets the Paper 1.21.7 API and Java 21 bytecode. Paper, Folia, Canvas and Purpur use the same JAR. Other forks must preserve the required Paper APIs and region scheduling semantics. Your Java version must also meet the server's own requirements.
+Shield supports Minecraft 1.21.7 and later. Tested with Shield 0.1.35:
 
-The current compatibility matrix uses ProtocolLib 5.5.0-SNAPSHOT from [Jenkins build 769](https://ci.dmulloy2.net/job/ProtocolLib/769/):
+| Minecraft | Java | ProtocolLib (Jenkins build) | Tested server builds |
+| --- | --- | --- | --- |
+| 26.4.1 | 25 | `ProtocolLib.jar` ([781][pl781]) | Canvas 1068 (alpha) |
+| 26.4 | 25 | `ProtocolLib.jar` ([781][pl781]) | — |
+| 26.3 | 25 | `ProtocolLib.jar` ([781][pl781]) | Paper 190, Folia 6, Canvas 1001, Purpur 2651 |
+| 26.2 | 25 | `ProtocolLib.jar` ([781][pl781]) | Folia 7, Canvas 994 |
+| 26.1.2 | 25 | `ProtocolLib-Spigot.jar` ([769][pl769]) | Folia 8, Canvas 876 |
+| 26.1, 26.1.1 | 25 | `ProtocolLib-Spigot.jar` ([769][pl769]) | — |
+| 1.21.11 | 21 | `ProtocolLib-Spigot.jar` ([769][pl769]) | Folia 14, Canvas 794 |
+| 1.21.8 | 21 | `ProtocolLib-Spigot.jar` ([769][pl769]) | Folia 6 |
+| 1.21.7 | 21 | `ProtocolLib-Spigot.jar` ([769][pl769]) | Paper 32 |
 
-| Minecraft | Java | Folia build | Canvas build | ProtocolLib artifact |
-| --- | --- | --- | --- | --- |
-| 1.21.11 | 21 | 14 | 794 | `ProtocolLib-Spigot.jar` |
-| 26.1 | 25 | — | — | `ProtocolLib-Spigot.jar` |
-| 26.1.1 | 25 | — | — | `ProtocolLib-Spigot.jar` |
-| 26.1.2 | 25 | 8 | 876 | `ProtocolLib-Spigot.jar` |
-| 26.2 | 25 | 7 | 994 | `ProtocolLib.jar` (Paper) |
-| 26.3 | 25 | 6 | 1001 | `ProtocolLib.jar` (Paper) |
+`ProtocolLib.jar` requires Minecraft 26.2 or later. Older versions need `ProtocolLib-Spigot.jar`, on Folia and Canvas as well.
 
-The eight combinations with published server builds have passed plugin loading, capture initialization, status and control commands, configuration reload and clean shutdown. Folia and Canvas 26.3 also cover player login, heartbeats, cross-region teleport and chat warning delivery with receipts against a local service fixture. These checks do not verify combat detection accuracy or the production inference service.
+Shield depends on the Paper API and does not run on Spigot, Fabric or Forge. If you use Velocity or BungeeCord, install it on the backend servers.
 
-Packages are also provided for Minecraft 26.1 and 26.1.1. Neither Folia nor Canvas lists official builds for these versions, so these two packages have not been runtime-tested on those servers.
+## Configuration
 
-The ProtocolLib Paper artifact requires Minecraft 26.2 or later. Use its Spigot artifact on the older versions listed above, including Folia and Canvas. Native Spigot/Bukkit, Fabric, Forge and Velocity/BungeeCord proxies are outside the supported scope.
+Only `server-key` is required.
 
-## Configuration and commands
+| Setting | Default | Description |
+| --- | --- | --- |
+| `server-key` | none | Key copied from the dashboard |
+| `endpoint` | `https://api.i5res.com/shield/v1/events` | Address events are uploaded to |
+| `enabled` | `true` | Turns Shield on or off |
+| `interventions.enabled` | `true` | Allows warnings and kicks |
+| `interventions.warning.enabled` | `true` | Warns the player with a red chat message |
+| `interventions.warning.windows` | `3` | Consecutive windows with abnormal behavior before a warning, 1–100 |
+| `interventions.warning.message` | `行为异常` | Warning text, a single line of 1–256 characters |
+| `interventions.kick.enabled` | `false` | Kicks the player |
+| `interventions.kick.windows` | `3` | Consecutive windows with strong evidence before a kick, 1–100 |
+| `interventions.kick.message` | `异常行为持续发生` | Kick text, a single line of 1–256 characters |
 
-See [`config.yml`](src/main/resources/config.yml) for the full configuration. Setting only `server-key` uses the default intervention policy: warnings enabled, kicks disabled. The Shield service issues a warning after `warning.windows` consecutive review windows and a kick after `kick.windows` consecutive priority windows; each window covers 8 seconds of rule-detector evidence. The plugin reports both counts with every batch and only executes enabled, unexpired directives.
+Each window is 8 seconds long.
+
+Run `/shield reload` after editing [`config.yml`](src/main/resources/config.yml). Changes to `server-key` or `endpoint` need a restart, and commands that change settings are refused until then.
+
+The plugin does not start if the file contains an unknown setting, a wrong type or an out-of-range value. A reload rejects such a file and keeps the running configuration.
+
+## Commands
 
 | Command | Purpose |
 | --- | --- |
-| `/shield` | Show overall control, interventions, collection, delivery and queue status |
-| `/shield enable` | Enable Shield |
-| `/shield disable` | Stop collection, delivery and new interventions |
-| `/shield interventions enable` | Allow interventions while preserving the individual warning and kick settings |
-| `/shield interventions disable` | Disable interventions while collection and delivery continue |
-| `/shield reload` | Validate configuration and reload controls and intervention policy |
+| `/shield` | Show whether Shield is running, what it has sent and what is still queued |
+| `/shield enable`<br>`/shield disable` | Turn Shield on or off. While it is off, collection, warnings and kicks stop, and queued events stay on the server |
+| `/shield interventions enable`<br>`/shield interventions disable` | Allow or stop warnings and kicks. Collection continues either way |
+| `/shield reload` | Apply changes made to `config.yml` |
 
-All commands work from the console. Players need `shield.admin`, which defaults to OP.
+Commands work from the console. Players need the `shield.admin` permission, which operators have by default. The enable and disable commands save their setting to `config.yml`.
 
-The root `enabled` setting controls Shield and defaults to `true`; `interventions.enabled` controls interventions. Control commands validate and save `config.yml` before applying changes. Enabling interventions while Shield is disabled takes effect when Shield is enabled.
+## Data
 
-Disabling Shield stops collection, new uploads and new interventions. Enabling it resumes delivery and starts new collection sessions for online players.
+The plugin uploads:
 
-The following limits apply under `interventions`; defaults are in [`config.yml`](src/main/resources/config.yml).
+- player UUID, name, client version, world, game mode and position
+- movement, combat, block and inventory actions, with latency, potion effects and movement attributes
+- server version, TPS, tick time and collection status
+- results of warnings and kicks
 
-| Setting | Limit |
-| --- | --- |
-| `warning.windows`, `kick.windows` | Consecutive 8-second windows, 1–100 |
-| `warning.message`, `kick.message` | A single line of 1–256 characters |
+It does not collect chat messages or player IP addresses. [`PacketSample`](src/main/kotlin/com/eyreland/shield/capture/PacketSample.kt) lists the event fields.
 
-Unknown settings, incorrect types and out-of-range values prevent startup. Reload validates the entire configuration before applying controls and policy; missing files or invalid configuration leave the current settings in effect. Actions that have not started use the new policy.
+When the service cannot be reached, events wait in `plugins/shield/inference-spool` and are uploaded later. The queue holds up to 6 hours, 256 MiB or 4096 batches, and drops the oldest events beyond that. `/shield` shows how much is queued and dropped.
 
-Disabling or reloading preserves queued events and receipts without repeating past directives. Queue capacity and retention limits still apply. In-flight requests complete their receipt flow. A warning is a red chat message and its receipt confirms the message was sent; a kick receipt confirms invocation, not client disconnection. Action outcomes are persisted, retried and reported through the event queue.
-
-Changing `server-key` or `endpoint` requires a server restart. Until then, reload and control commands reject the change and retain the current configuration.
-
-## Data and service dependency
-
-The plugin sends player UUIDs, names, worlds, game modes, positions, behavior events, collection status and intervention receipts to the Shield service at `endpoint`, which defaults to the public HTTPS API. It does not collect chat content or custom payloads. Event fields are defined in [`PacketSample`](src/main/kotlin/com/eyreland/shield/capture/PacketSample.kt).
-
-When delivery fails, events are queued locally and retried. The pending queue holds up to 4096 batches; the disk cache is limited to 256 MiB and a retention period of 6 hours. Data exceeding capacity or retention limits is removed. Run `/shield` to inspect queue status and drop counts.
+The [website FAQ](https://shield.i5res.com/#faq) explains how long the service keeps uploaded events and what it uses them for.
 
 ## Building from source
 
-Use JDK 25 and the included Gradle Wrapper. Runtime requirements are listed under [Compatibility](#compatibility).
+Building requires JDK 25.
 
 ```bash
 ./gradlew build
 ```
 
-On Windows, run `.\gradlew.bat build`. `build/distributions` contains the universal `shield-<version>.jar` and six files named `shield-<version>-mc<minecraft-version>.jar` for the versions in the table. Every file contains the same universal plugin. Set `-Pversion=<version>` to choose the plugin version number. Dependencies and packaging are declared in [`build.gradle.kts`](build.gradle.kts).
+On Windows, run `.\gradlew.bat build`. The JARs are written to `build/distributions`: a universal `shield-<version>.jar` and a copy for each Minecraft version listed in [`build.gradle.kts`](build.gradle.kts). Use `-Pversion=<version>` to set the plugin version.
 
-[GitHub Actions](https://github.com/PluginsKers/Shield/actions/workflows/build.yml) builds pull requests, updates to `main` and manual runs, and uploads all seven JARs with `SHA256SUMS`. Pushing a `vX.Y.Z` tag, or running the workflow on that tag, builds that plugin version and publishes the packages and checksum file in a GitHub Release.
+[GitHub Actions](https://github.com/PluginsKers/Shield/actions/workflows/build.yml) builds every pull request and attaches the JARs to the run.
 
 ## Contributing
 
-For bug reports, include your server software and Minecraft version, Java version, ProtocolLib version, Shield version, reproduction steps and relevant logs. Remove server keys and player personal information before sharing logs.
+When reporting a bug, include your server software and build, your Minecraft, Java, ProtocolLib and Shield versions, the steps to reproduce it and the relevant log. Remove server keys and player information from the log first.
 
-Fixes and compatibility improvements are welcome. English is recommended for issues and pull requests; other languages are welcome. Keep each PR focused on one problem and use Conventional Commit prefixes such as `fix:`, `feat:` or `docs:` for commit and PR titles.
+Fixes and compatibility improvements are welcome. English is recommended for issues and pull requests, and other languages are accepted. Keep each pull request to one problem, and start commit and PR titles with a Conventional Commits prefix such as `fix:`, `feat:` or `docs:`.
 
 ## License
 
 Copyright (C) 2026 PluginsKers.
 
-Plugin source is licensed under [AGPL-3.0-only](LICENSE), with an additional linking permission for Minecraft servers and ProtocolLib. See [NOTICE](NOTICE) for that permission and the third-party notices included in the JAR.
+Shield is licensed under [AGPL-3.0-only](LICENSE), with an additional permission to link with Minecraft servers and ProtocolLib. [NOTICE](NOTICE) contains that permission and the notices for third-party components included in the JAR.
+
+[pl769]: https://ci.dmulloy2.net/job/ProtocolLib/769/
+[pl781]: https://ci.dmulloy2.net/job/ProtocolLib/781/
